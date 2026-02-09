@@ -943,26 +943,57 @@ export default {
 				images: images
 			};
 			
-			// 处理技术规格
+			// 处理技术规格 - 动态根据后端返回的数据显示
 			if (data.productSpecs && data.productSpecs.length > 0) {
 				const spec = data.productSpecs[0];
-				this.technicalSpecs = [
-					{ label: 'Product Series', value: spec.model || '' },
-					{ label: 'Rated Power', value: spec.desc || '' },
-					{ label: 'Input Voltage', value: spec.letterType || '' },
-					{ label: 'Input Frequency', value: spec.inputValtage || '' },
-					{ label: 'Driver Efficiency', value: spec.lampHead || '' },
-					{ label: 'Lumen Output', value: spec.lumen || '' },
-					{ label: 'Luminous Efficacy', value: spec.rechargingTime || '' },
-					{ label: 'Beam Angle', value: spec.emergencyRunTime || '' },
-					{ label: 'CCT', value: spec.battery || '' },
-					{ label: 'CRI', value: spec.ambientTemperature || '' },
-					{ label: 'Ambient Operating Temperature', value: spec.ble || '' },
-					{ label: 'Lens Material', value: spec.bleTransmit || '' },
-					{ label: 'Mounting Options', value: spec.radioFrequency || '' },
-					{ label: 'Cable Entries', value: spec.bleVersion || '' },
-					{ label: 'Net Weight', value: spec.rfiEmiFccPart || '' }
-				].filter(item => item.value); // 只保留有值的项
+				
+				// 定义字段映射关系（后端字段 -> 显示标签）
+				const fieldMapping = {
+					model: 'Product Series',
+					desc: 'Rated Power',
+					ratedPower: 'Rated Power',
+					letterType: 'Input Voltage',
+					inputValtage: 'Input Frequency',
+					lampHead: 'Driver Efficiency',
+					lumen: 'Lumen Output',
+					rechargingTime: 'Luminous Efficacy',
+					emergencyRunTime: 'Beam Angle',
+					battery: 'CCT',
+					ambientTemperature: 'CRI',
+					ble: 'Ambient Operating Temperature',
+					bleTransmit: 'Lens Material',
+					radioFrequency: 'Mounting Options',
+					bleVersion: 'Cable Entries',
+					rfiEmiFccPart: 'Net Weight'
+				};
+				
+				// 动态生成技术规格列表，只显示有值的字段
+				this.technicalSpecs = [];
+				
+				// 遍历后端返回的所有字段
+				Object.keys(spec).forEach(key => {
+					// 跳过 id 等非显示字段
+					if (key === 'id' || key === 'productId' || key === 'createTime' || key === 'updateTime') {
+						return;
+					}
+					
+					const value = spec[key];
+					
+					// 只添加有值的字段
+					if (value && value !== '' && value !== null && value !== undefined) {
+						// 使用映射的标签，如果没有映射则使用字段名
+						const label = fieldMapping[key] || key.replace(/([A-Z])/g, ' $1').trim();
+						
+						this.technicalSpecs.push({
+							label: label,
+							value: value
+						});
+					}
+				});
+				
+				console.log('[Technical Specs] Loaded', this.technicalSpecs.length, 'specifications');
+			} else {
+				this.technicalSpecs = [];
 			}
 			
 			// 处理安装方式

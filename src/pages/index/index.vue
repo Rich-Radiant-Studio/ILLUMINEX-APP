@@ -165,6 +165,13 @@
 				<text class="section-title">Product Engines</text>
 				<view class="product-grid">
 					<view v-for="product in productPreviews" :key="product.id" class="product-card" @click="goToProductDetail(product.id)">
+						<image 
+							v-if="product.image" 
+							:src="product.image" 
+							class="product-image" 
+							mode="aspectFill"
+							@error="handleProductImageError(product)"
+						></image>
 						<text class="product-name">{{ product.name }}</text>
 						<text class="product-spec">— {{ product.spec }}</text>
 					</view>
@@ -572,10 +579,28 @@ export default {
 							spec = item.productSpecs[0].desc || item.productSpecs[0].ratedPower || '';
 						}
 						
+						// Process product image
+						let imageUrl = '';
+						if (item.productImgs && typeof item.productImgs === 'string' && item.productImgs.trim() !== '') {
+							const imgs = item.productImgs.split(',');
+							let firstImg = imgs[0]?.trim();
+							
+							if (firstImg) {
+								if (firstImg.startsWith('http://') || firstImg.startsWith('https://')) {
+									imageUrl = firstImg;
+								} else if (firstImg.startsWith('/')) {
+									imageUrl = config.imageBaseUrl + firstImg;
+								} else {
+									imageUrl = config.imageBaseUrl + '/illu/' + firstImg;
+								}
+							}
+						}
+						
 						return {
 							id: item.id,
 							name: item.productName || 'Product',
-							spec: spec || 'View Details'
+							spec: spec || 'View Details',
+							image: imageUrl
 						};
 					});
 					
@@ -615,6 +640,13 @@ export default {
 				index: index,
 				bannerId: banner.bannerId,
 				imgUrl: banner.imgUrl
+			})
+		},
+		handleProductImageError(product) {
+			console.error('[Product Image] Failed to load image:', {
+				id: product.id,
+				name: product.name,
+				imgUrl: product.image
 			})
 		},
 		previewCertificate(index) {
